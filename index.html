@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAMANGINA - Pointage</title>
+<style>
+body{font-family:Arial;background:#f2f2f2;margin:0;padding:20px}
+.carte{background:white;max-width:450px;margin:auto;padding:25px;border-radius:15px}
+h1{text-align:center;color:#0a7a42}
+input,button{width:100%;padding:14px;margin:8px 0;font-size:17px;box-sizing:border-box}
+button{background:#0a7a42;color:white;border:0;border-radius:8px}
+.rouge{background:#c0392b}.bleu{background:#2471a3}
+#app,#admin{display:none}.ligne{border-bottom:1px solid #ddd;padding:10px 0}
+</style></head><body>
+<div class="carte">
+<h1>BAMANGINA</h1>
+<div id="login">
+<input id="tel" placeholder="Numéro de téléphone">
+<input id="mdp" type="password" placeholder="Mot de passe">
+<button onclick="entrer()">Entrer</button>
+<p id="msg"></p>
+</div>
+<div id="app">
+<h2 id="bienvenue"></h2>
+<button onclick="pointer('Arrivée')">Pointer mon arrivée</button>
+<button class="rouge" onclick="pointer('Départ')">Pointer mon départ</button>
+<button class="bleu" onclick="location.reload()">Sortir</button>
+<p id="msg2"></p>
+</div>
+<div id="admin">
+<h2>Administration</h2>
+<input id="nTel" placeholder="Téléphone du nouvel agent">
+<input id="nNom" placeholder="Nom">
+<input id="nPost" placeholder="Postnom">
+<input id="nMdp" placeholder="Mot de passe">
+<button onclick="ajouter()">Ajouter l'agent</button>
+<h3>Pointages</h3><div id="liste"></div>
+<button class="bleu" onclick="location.reload()">Sortir</button>
+</div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+apiKey:"AIzaSyDZmJ-W9vffI90unCfNm1hPeqVMobI82W4",
+authDomain:"bamangina-28518.firebaseapp.com",
+projectId:"bamangina-28518",
+storageBucket:"bamangina-28518.firebasestorage.app",
+messagingSenderId:"253816503834",
+appId:"1:253816503834:web:c8ecee8567dcf928179ba3"
+});
+const db=firebase.firestore();
+let utilisateur=null;
+async function entrer(){
+const tel=document.getElementById('tel').value.trim();
+const mdp=document.getElementById('mdp').value.trim();
+const doc=await db.collection('utilisateurs').doc(tel).get();
+if(!doc.exists||doc.data().motdepasse!=mdp){
+document.getElementById('msg').innerText="Numéro ou mot de passe incorrect";return;
+}
+utilisateur={tel:tel,...doc.data()};
+document.getElementById('login').style.display='none';
+if(utilisateur.role=='admin'){
+document.getElementById('admin').style.display='block';charger();
+}else{
+document.getElementById('app').style.display='block';
+document.getElementById('bienvenue').innerText="Bonjour "+utilisateur.nom+" "+utilisateur.postnom;
+}
+}
+async function pointer(type){
+const tel=utilisateur.tel;
+const moiP=await db.collection('utilisateurs').doc(tel).get();
+const nomP=moiP.exists?moiP.data().nom+" "+moiP.data().postnom+" - "+tel:tel;
+await db.collection('pointages').add({telephone:nomP,type:type,date:new Date().toLocaleString('fr-FR'),heure:Date.now()});
+document.getElementById('msg2').innerText=type+" enregistrée ✅ "+new Date().toLocaleTimeString('fr-FR');
+}
+async function ajouter(){
+const tel=document.getElementById('nTel').value.trim();
+await db.collection('utilisateurs').doc(tel).set({
+nom:document.getElementById('nNom').value.trim(),
+postnom:document.getElementById('nPost').value.trim(),
+motdepasse:document.getElementById('nMdp').value.trim(),
+role:'agent'
+});
+alert("Agent ajouté ✅");
+}
+async function charger(){
+const s=await db.collection('pointages').orderBy('heure','desc').get();
+let h="";
+s.forEach(d=>{const p=d.data();h+="<div class='ligne'><b>"+p.telephone+"</b><br>"+p.type+" - "+p.date+"</div>";});
+document.getElementById('liste').innerHTML=h||"Aucun pointage";
+}
+</script></body></html>
