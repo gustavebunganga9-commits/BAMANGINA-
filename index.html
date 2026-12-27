@@ -1,93 +1,342 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BAMANGINA - Pointage</title>
+<title>BAMANGINA</title>
 <style>
-body{font-family:Arial;background:#f2f2f2;margin:0;padding:20px}
-.carte{background:white;max-width:450px;margin:auto;padding:25px;border-radius:15px}
-h1{text-align:center;color:#0a7a42}
-input,button{width:100%;padding:14px;margin:8px 0;font-size:17px;box-sizing:border-box}
-button{background:#0a7a42;color:white;border:0;border-radius:8px}
-.rouge{background:#c0392b}.bleu{background:#2471a3}
-#app,#admin{display:none}.ligne{border-bottom:1px solid #ddd;padding:10px 0}
+body{font-family:Arial;background:#eef5ef;margin:0;padding:15px;padding-bottom:90px}
+.carte{background:white;max-width:500px;margin:auto;padding:20px;border-radius:15px}
+h1{color:#0a7a42;text-align:center}h2{color:#0a7a42}
+input,textarea,button{width:100%;padding:13px;margin:6px 0;font-size:16px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+button{background:#0a7a42;color:white;border:0;font-weight:bold}
+.bleu{background:#2471a3}.gris{background:#666}.orange{background:#e67e22}.rouge{background:#c0392b}
+.choix{background:#e8f5ec;color:#0a7a42;border:2px solid #0a7a42;text-align:left}
+#app,#inscription,.ecran,.formulaire{display:none}
+#bas{display:none;position:fixed;bottom:0;left:0;right:0;background:white;border-top:2px solid #0a7a42}
+#bas button{width:25%;float:left;background:white;color:#333;font-size:12px;margin:0;padding:10px 2px;border-radius:0}
+#bas button.actif{color:#0a7a42;background:#e8f5ec}
+.ligne{border-bottom:1px solid #ddd;padding:12px 0;white-space:pre-wrap}
+.total{background:#e8f5ec;padding:10px;border-radius:8px;font-weight:bold}
+img.photo{width:100%;border-radius:10px;margin-top:8px}
+img.profil{width:60px;height:60px;border-radius:50%;object-fit:cover;vertical-align:middle}
 </style></head><body>
 <div class="carte">
-  <img src="received_1470905955069501.jpeg" style="width:160px;display:block;margin:auto;border-radius:50%">
+<img src="received_1470905955069501.jpeg" style="width:140px;display:block;margin:auto;border-radius:50%">
 <h1>BAMANGINA</h1>
+<p style="text-align:center">Collecte • Suivi • Impact</p>
+
 <div id="login">
 <input id="tel" placeholder="Numéro de téléphone">
 <input id="mdp" type="password" placeholder="Mot de passe">
 <button onclick="entrer()">Entrer</button>
+<button class="bleu" onclick="voir('inscription')">Créer un compte</button>
 <p id="msg"></p>
 </div>
+
+<div id="inscription">
+<h2>Créer un compte</h2>
+<input id="iNom" placeholder="Nom">
+<input id="iPost" placeholder="Postnom">
+<input id="iTel" placeholder="Numéro de téléphone">
+<input id="iProvince" placeholder="Province">
+<input id="iPool" placeholder="Pool">
+<label>Photo de profil</label>
+<input type="file" id="iPhoto" accept="image/*">
+<input id="iMdp" type="password" placeholder="Crée ton mot de passe">
+<button onclick="inscrire()">S'inscrire</button>
+<button class="gris" onclick="location.reload()">Retour</button>
+<p id="msgI"></p>
+</div>
+
 <div id="app">
-<h2 id="bienvenue"></h2>
-<button onclick="pointer('Arrivée')">Pointer mon arrivée</button>
-<button class="rouge" onclick="pointer('Départ')">Pointer mon départ</button>
-<button class="bleu" onclick="location.reload()">Sortir</button>
-<p id="msg2"></p>
+<h3 id="bienvenue"></h3>
+
+<div id="ecranAccueil" class="ecran">
+<h2>🏠 Accueil</h2>
+<div id="zoneAdmin" style="display:none">
+<button class="bleu" onclick="ecran('Inspecteurs')">👥 Voir tous les inspecteurs</button>
+<textarea id="texteAnnonce" placeholder="Écris une annonce ou une consigne"></textarea>
+<button onclick="publier()">Publier l'annonce</button>
 </div>
-<div id="admin">
-<h2>Administration</h2>
-<input id="nTel" placeholder="Téléphone du nouvel agent">
-<input id="nNom" placeholder="Nom">
-<input id="nPost" placeholder="Postnom">
-<input id="nMdp" placeholder="Mot de passe">
-<button onclick="ajouter()">Ajouter l'agent</button>
-<h3>Pointages</h3><div id="liste"></div>
-<button class="bleu" onclick="location.reload()">Sortir</button>
+<div id="annonces"></div>
+</div>
+
+<div id="ecranInspecteurs" class="ecran">
+<h2>👥 Inspecteurs</h2>
+<input id="recherche" placeholder="🔍 Chercher un nom" oninput="chargerInspecteurs()">
+<div id="listeInspecteurs"></div>
+<div id="profilInspecteur"></div>
+<button class="gris" onclick="ecran('Accueil')">Retour</button>
+</div>
+
+<div id="ecranActivites" class="ecran">
+<h2>📋 Activités</h2>
+<div id="menuActivites">
+<button class="choix" onclick="ouvrirForm('formTenasosp')">A. TENASOSP</button>
+<button class="choix" onclick="ouvrirForm('formStats')">B. RAPPORT STATISTIQUES</button>
+<button class="choix" onclick="ouvrirForm('formItinerance')">C. ITINÉRANCE</button>
+<button class="choix" onclick="ouvrirForm('formAutre')">D. AUTRE ACTIVITÉ</button>
+</div>
+
+<div id="formTenasosp" class="formulaire">
+<h2>TENASOSP</h2>
+<input data-l="Nom du centre" placeholder="Nom du centre">
+<textarea data-l="Les écoles" placeholder="Les écoles"></textarea>
+<h3>Inscrits du centre</h3>
+<input type="number" id="tiG" data-l="Inscrits Garçons" placeholder="Garçons" oninput="calc()">
+<input type="number" id="tiF" data-l="Inscrits Filles" placeholder="Filles" oninput="calc()">
+<p class="total">Total inscrits : <span data-somme="tiG,tiF">0</span></p>
+<h3>Participants Jour 1</h3>
+<input type="number" id="tj1G" data-l="Participants Jour 1 Garçons" placeholder="Garçons" oninput="calc()">
+<input type="number" id="tj1F" data-l="Participants Jour 1 Filles" placeholder="Filles" oninput="calc()">
+<p class="total">Total Jour 1 : <span data-somme="tj1G,tj1F">0</span></p>
+<h3>Participants Jour 2</h3>
+<input type="number" id="tj2G" data-l="Participants Jour 2 Garçons" placeholder="Garçons" oninput="calc()">
+<input type="number" id="tj2F" data-l="Participants Jour 2 Filles" placeholder="Filles" oninput="calc()">
+<p class="total">Total Jour 2 : <span data-somme="tj2G,tj2F">0</span></p>
+<h3>Surveillants Jour 1</h3>
+<input type="number" data-l="Surveillants Jour 1 Présents" placeholder="Présents">
+<input type="number" data-l="Surveillants Jour 1 Absents" placeholder="Absents">
+<input type="number" data-l="Surveillants Jour 1 Total inscrits prévus" placeholder="Total inscrits prévus">
+<h3>Surveillants Jour 2</h3>
+<input type="number" data-l="Surveillants Jour 2 Présents" placeholder="Présents">
+<input type="number" data-l="Surveillants Jour 2 Absents" placeholder="Absents">
+<input type="number" data-l="Surveillants Jour 2 Total inscrits prévus" placeholder="Total inscrits prévus">
+<button onclick="envoyer('TENASOSP','formTenasosp')">Envoyer le rapport</button>
+<button class="gris" onclick="retourActivites()">Retour</button>
+</div>
+
+<div id="formStats" class="formulaire">
+<h2>Rapport statistiques</h2>
+<input data-l="Nom de l'école" placeholder="Nom de l'école">
+<div id="options"></div>
+<button class="orange" onclick="ajouterOption()">+ Ajouter une autre option</button>
+<p class="total">Total général : <span id="totalGeneral">0</span></p>
+<button onclick="envoyer('Rapport statistiques','formStats')">Envoyer le rapport</button>
+<button class="gris" onclick="retourActivites()">Retour</button>
+</div>
+
+<div id="formItinerance" class="formulaire">
+<h2>Itinérance</h2>
+<input data-l="Nom de l'école visitée" placeholder="Nom de l'école visitée">
+<input data-l="Pool" placeholder="Pool">
+<input type="date" data-l="Date">
+<textarea data-l="Observation" placeholder="Observation"></textarea>
+<label>Photo</label><input type="file" accept="image/*" class="photoInput">
+<button onclick="envoyer('Itinérance','formItinerance')">Envoyer le rapport</button>
+<button class="gris" onclick="retourActivites()">Retour</button>
+</div>
+
+<div id="formAutre" class="formulaire">
+<h2>Autre activité</h2>
+<input data-l="Nom de l'activité" placeholder="Nom de l'activité">
+<input data-l="Lieu" placeholder="Lieu">
+<textarea data-l="Observation" placeholder="Observation"></textarea>
+<label>Photo</label><input type="file" accept="image/*" class="photoInput">
+<button onclick="envoyer('Autre activité','formAutre')">Envoyer le rapport</button>
+<button class="gris" onclick="retourActivites()">Retour</button>
+</div>
+<p id="msgA"></p>
+</div>
+
+<div id="ecranEnvoye" class="ecran">
+<h2>✅ Rapport envoyé</h2>
+<div id="listeEnvoye"></div>
+</div>
+
+<div id="ecranNonEnvoye" class="ecran">
+<h2>✉️ Rapport non envoyé</h2>
+<div id="listeNonEnvoye"></div>
+</div>
+
+<button class="gris" onclick="location.reload()">Sortir</button>
 </div>
 </div>
+
+<div id="bas">
+<button id="bAccueil" onclick="ecran('Accueil')">🏠<br>Accueil</button>
+<button id="bActivites" onclick="ecran('Activites')">📋<br>Activités</button>
+<button id="bEnvoye" onclick="ecran('Envoye')">✅<br>Rapport envoyé</button>
+<button id="bNonEnvoye" onclick="ecran('NonEnvoye')">✉️<br>Rapport non envoyé</button>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-firebase.initializeApp({
-apiKey:"AIzaSyDZmJ-W9vffI90unCfNm1hPeqVMobI82W4",
-authDomain:"bamangina-28518.firebaseapp.com",
-projectId:"bamangina-28518",
-storageBucket:"bamangina-28518.firebasestorage.app",
-messagingSenderId:"253816503834",
-appId:"1:253816503834:web:c8ecee8567dcf928179ba3"
-});
+firebase.initializeApp({apiKey:"AIzaSyDZmJ-W9vffI90unCfNm1hPeqVMobI82W4",authDomain:"bamangina-28518.firebaseapp.com",projectId:"bamangina-28518",storageBucket:"bamangina-28518.firebasestorage.app",messagingSenderId:"253816503834",appId:"1:253816503834:web:c8ecee8567dcf928179ba3"});
 const db=firebase.firestore();
-let utilisateur=null;
-async function entrer(){
-const tel=document.getElementById('tel').value.trim();
-const mdp=document.getElementById('mdp').value.trim();
-const doc=await db.collection('utilisateurs').doc(tel).get();
-if(!doc.exists||doc.data().motdepasse!=mdp){
-document.getElementById('msg').innerText="Numéro ou mot de passe incorrect";return;
-}
-utilisateur={tel:tel,...doc.data()};
-document.getElementById('login').style.display='none';
-if(utilisateur.role=='admin'){
-document.getElementById('admin').style.display='block';charger();
-}else{
-document.getElementById('app').style.display='block';
-document.getElementById('bienvenue').innerText="Bonjour "+utilisateur.nom+" "+utilisateur.postnom;
-}
-}
-async function pointer(type){
-const tel=utilisateur.tel;
-const moiP=await db.collection('utilisateurs').doc(tel).get();
-const nomP=moiP.exists?moiP.data().nom+" "+moiP.data().postnom+" - "+tel:tel;
-await db.collection('pointages').add({telephone:nomP,type:type,date:new Date().toLocaleString('fr-FR'),heure:Date.now()});
-document.getElementById('msg2').innerText=type+" enregistrée ✅ "+new Date().toLocaleTimeString('fr-FR');
-}
-async function ajouter(){
-const tel=document.getElementById('nTel').value.trim();
-await db.collection('utilisateurs').doc(tel).set({
-nom:document.getElementById('nNom').value.trim(),
-postnom:document.getElementById('nPost').value.trim(),
-motdepasse:document.getElementById('nMdp').value.trim(),
-role:'agent'
+let moi=null,compteurOption=0,inspecteurChoisi=null;
+function voir(id){document.getElementById('login').style.display='none';document.getElementById(id).style.display='block';}
+function compresser(fichier){
+return new Promise(res=>{
+if(!fichier)return res("");
+const img=new Image(),r=new FileReader();
+r.onload=e=>{img.onload=()=>{
+const c=document.createElement('canvas'),k=Math.min(1,800/img.width);
+c.width=img.width*k;c.height=img.height*k;
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+res(c.toDataURL('image/jpeg',0.7));
+};img.src=e.target.result;};
+r.readAsDataURL(fichier);
 });
-alert("Agent ajouté ✅");
 }
-async function charger(){
-const s=await db.collection('pointages').orderBy('heure','desc').get();
-let h="";
-s.forEach(d=>{const p=d.data();h+="<div class='ligne'><b>"+p.telephone+"</b><br>"+p.type+" - "+p.date+"</div>";});
-document.getElementById('liste').innerHTML=h||"Aucun pointage";
+async function inscrire(){
+const nom=iNom.value.trim(),postnom=iPost.value.trim(),tel=iTel.value.trim(),mdp=iMdp.value.trim();
+if(!nom||!postnom||!tel||!mdp){msgI.innerText="Remplis nom, postnom, numéro et mot de passe";return;}
+const d=await db.collection('utilisateurs').doc(tel).get();
+if(d.exists){msgI.innerText="Ce numéro a déjà un compte";return;}
+const photo=await compresser(iPhoto.files[0]);
+await db.collection('utilisateurs').doc(tel).set({nom,postnom,motdepasse:mdp,role:'agent',province:iProvince.value.trim(),pool:iPool.value.trim(),photo,actif:true});
+document.getElementById('tel').value=tel;document.getElementById('mdp').value=mdp;
+document.getElementById('inscription').style.display='none';entrer();
+}
+async function entrer(){
+const t=document.getElementById('tel').value.trim(),m=document.getElementById('mdp').value.trim();
+const d=await db.collection('utilisateurs').doc(t).get();
+if(!d.exists||d.data().motdepasse!=m){msg.innerText="Numéro ou mot de passe incorrect";return;}
+if(d.data().actif==false){msg.innerText="Compte désactivé. Contacte le bureau.";return;}
+moi={tel:t,...d.data()};
+document.getElementById('login').style.display='none';
+document.getElementById('app').style.display='block';
+document.getElementById('bas').style.display='block';
+bienvenue.innerText="Bonjour "+moi.nom+" "+moi.postnom;
+if(moi.role=='admin')zoneAdmin.style.display='block';
+ajouterOption();ecran('Accueil');
+}
+function ecran(nom){
+['Accueil','Activites','Envoye','NonEnvoye','Inspecteurs'].forEach(n=>{
+document.getElementById('ecran'+n).style.display=n==nom?'block':'none';
+const b=document.getElementById('b'+n);if(b)b.className=n==nom?'actif':'';
+});
+if(nom=='Accueil')chargerAnnonces();
+if(nom=='Envoye')chargerEnvoyes();
+if(nom=='NonEnvoye')chargerNonEnvoyes();
+if(nom=='Inspecteurs')chargerInspecteurs();
+}
+async function chargerInspecteurs(){
+const mot=recherche.value.toLowerCase();
+const s=await db.collection('utilisateurs').get();let h="";
+s.forEach(d=>{const u=d.data();if(u.role=='admin')return;
+const nomComplet=(u.nom+" "+u.postnom).toLowerCase();
+if(mot&&!nomComplet.includes(mot))return;
+h+="<div class='ligne' onclick=\"ouvrirProfil('"+d.id+"')\">";
+if(u.photo)h+="<img class='profil' src='"+u.photo+"'> ";
+h+="<b>"+u.nom+" "+u.postnom+"</b><br>📞 "+d.id+"<br>Province : "+(u.province||"-")+" | Pool : "+(u.pool||"-");
+h+="<br>"+(u.actif==false?"🔴 Désactivé":"🟢 Actif")+"</div>";});
+listeInspecteurs.innerHTML=h||"Aucun inspecteur";
+}
+async function ouvrirProfil(tel){
+inspecteurChoisi=tel;
+const d=await db.collection('utilisateurs').doc(tel).get();const u=d.data();
+let h="<h3>Profil</h3>";
+if(u.photo)h+="<img class='profil' src='"+u.photo+"'>";
+h+="<div class='ligne'><b>"+u.nom+" "+u.postnom+"</b>\n📞 "+tel+"\nProvince : "+(u.province||"-")+"\nPool : "+(u.pool||"-")+"\n"+(u.actif==false?"🔴 Désactivé":"🟢 Actif")+"</div>";
+h+="<button class='orange' onclick='activerDesactiver()'>"+(u.actif==false?"Activer le compte":"Désactiver le compte")+"</button>";
+h+="<button class='bleu' onclick='reinitialiser()'>Réinitialiser le mot de passe</button>";
+h+="<button class='rouge' onclick='supprimerCompte()'>Supprimer le compte</button>";
+h+="<h3>Ses rapports envoyés</h3>";
+const s=await db.collection('rapports').orderBy('heure','desc').get();
+let trouve=false;
+s.forEach(doc=>{const p=doc.data();if(p.tel!=tel)return;trouve=true;
+h+="<div class='ligne'><b>"+p.type+"</b> ✅<br>"+p.date+"<br>"+p.texte;
+if(p.photo)h+="<img class='photo' src='"+p.photo+"'>";
+h+="</div>";});
+if(!trouve)h+="Aucun rapport";
+profilInspecteur.innerHTML=h;
+profilInspecteur.scrollIntoView();
+}
+async function activerDesactiver(){
+const ref=db.collection('utilisateurs').doc(inspecteurChoisi);
+const d=await ref.get();
+await ref.update({actif:d.data().actif==false?true:false});
+chargerInspecteurs();ouvrirProfil(inspecteurChoisi);
+}
+async function reinitialiser(){
+const nouveau=prompt("Nouveau mot de passe pour cet inspecteur :");
+if(!nouveau)return;
+await db.collection('utilisateurs').doc(inspecteurChoisi).update({motdepasse:nouveau});
+alert("Mot de passe changé ✅ Donne-lui : "+nouveau);
+}
+async function supprimerCompte(){
+if(!confirm("Êtes-vous sûr ? Le compte sera supprimé définitivement."))return;
+await db.collection('utilisateurs').doc(inspecteurChoisi).delete();
+profilInspecteur.innerHTML="Compte supprimé ✅";
+chargerInspecteurs();
+}
+function ouvrirForm(id){
+menuActivites.style.display='none';
+document.querySelectorAll('.formulaire').forEach(f=>f.style.display='none');
+document.getElementById(id).style.display='block';
+}
+function retourActivites(){
+document.querySelectorAll('.formulaire').forEach(f=>f.style.display='none');
+menuActivites.style.display='block';
+}
+function calc(){
+document.querySelectorAll('[data-somme]').forEach(s=>{
+let t=0;s.dataset.somme.split(',').forEach(id=>t+=Number(document.getElementById(id).value||0));
+s.innerText=t;
+});
+let g=0;document.querySelectorAll('.eff').forEach(i=>g+=Number(i.value||0));
+totalGeneral.innerText=g;
+document.querySelectorAll('.totalOption').forEach(p=>{
+let t=0;p.parentElement.querySelectorAll('.eff').forEach(i=>t+=Number(i.value||0));
+p.innerText=t;
+});
+}
+function ajouterOption(){
+compteurOption++;const n=compteurOption;
+let h="<div><h3>Option "+n+"</h3><input data-l='Option "+n+"' placeholder='Nom de l option'>";
+['7ème','8ème','1ère','2ème','3ème','4ème'].forEach(c=>{
+h+="<b>"+c+"</b><input type='number' class='eff' data-l='Option "+n+" "+c+" Garçons' placeholder='Garçons' oninput='calc()'>";
+h+="<input type='number' class='eff' data-l='Option "+n+" "+c+" Filles' placeholder='Filles' oninput='calc()'>";
+});
+h+="<p class='total'>Total option : <span class='totalOption'>0</span></p></div>";
+options.insertAdjacentHTML('beforeend',h);
+}
+async function envoyer(type,formId){
+const form=document.getElementById(formId);let texte="";
+form.querySelectorAll('[data-l]').forEach(i=>{if(i.value)texte+=i.dataset.l+" : "+i.value+"\n";});
+form.querySelectorAll('[data-somme]').forEach(s=>texte+="Total : "+s.innerText+"\n");
+if(type=='Rapport statistiques')texte+="Total général : "+totalGeneral.innerText+"\n";
+const inp=form.querySelector('.photoInput');
+const photo=await compresser(inp?inp.files[0]:null);
+const rapport={type,texte,photo,tel:moi.tel,nom:moi.nom+" "+moi.postnom,date:new Date().toLocaleString('fr-FR'),heure:Date.now()};
+try{
+await db.collection('rapports').add(rapport);
+msgA.innerText="Rapport envoyé ✅";retourActivites();ecran('Envoye');
+}catch(e){
+let l=JSON.parse(localStorage.getItem('nonEnvoyes')||"[]");l.push(rapport);
+localStorage.setItem('nonEnvoyes',JSON.stringify(l));
+msgA.innerText="Pas de connexion. Rapport gardé dans Non envoyé.";ecran('NonEnvoye');
+}
+}
+async function chargerEnvoyes(){
+const s=await db.collection('rapports').orderBy('heure','desc').get();let h="";
+s.forEach(d=>{const p=d.data();
+if(moi.role!='admin'&&p.tel!=moi.tel)return;
+h+="<div class='ligne'><b>"+p.type+"</b> ✅<br>"+p.nom+" - "+p.tel+"<br>"+p.date+"<br>"+p.texte;
+if(p.photo)h+="<img class='photo' src='"+p.photo+"'>";
+h+="</div>";});
+listeEnvoye.innerHTML=h||"Aucun rapport envoyé";
+}
+function chargerNonEnvoyes(){
+let l=JSON.parse(localStorage.getItem('nonEnvoyes')||"[]");let h="";
+l.forEach((p,i)=>{h+="<div class='ligne'><b>"+p.type+"</b><br>"+p.date+"<br>"+p.texte+"<button onclick='renvoyer("+i+")'>Envoyer maintenant</button></div>";});
+listeNonEnvoye.innerHTML=h||"Aucun rapport non envoyé";
+}
+async function renvoyer(i){
+let l=JSON.parse(localStorage.getItem('nonEnvoyes')||"[]");
+await db.collection('rapports').add(l[i]);l.splice(i,1);
+localStorage.setItem('nonEnvoyes',JSON.stringify(l));ecran('Envoye');
+}
+async function publier(){
+if(!texteAnnonce.value.trim())return;
+await db.collection('annonces').add({texte:texteAnnonce.value,date:new Date().toLocaleString('fr-FR'),heure:Date.now()});
+texteAnnonce.value="";chargerAnnonces();
+}
+async function chargerAnnonces(){
+const s=await db.collection('annonces').orderBy('heure','desc').get();let h="";
+s.forEach(d=>{const a=d.data();h+="<div class='ligne'><b>📢 Annonce</b><br>"+a.texte+"<br><small>"+a.date+"</small></div>";});
+annonces.innerHTML=h||"Aucune annonce pour le moment";
 }
 </script></body></html>
