@@ -23,7 +23,7 @@ img.profil{width:60px;height:60px;border-radius:50%;object-fit:cover;vertical-al
 <img src="received_1470905955069501.jpeg" style="width:140px;display:block;margin:auto;border-radius:50%">
 <h1>BAMANGINA</h1>
 <p style="text-align:center">Collecte • Suivi • Impact</p>
-
+<div id="entete" style="display:none;text-align:right;font-size:26px"><span onclick="voirNotifs()">🔔</span> <b id="rondProfil" onclick="voirProfil()">TN</b></div>
 <div id="login">
 <input id="tel" placeholder="Numéro de téléphone">
 <input id="mdp" type="password" placeholder="Mot de passe">
@@ -59,7 +59,8 @@ img.profil{width:60px;height:60px;border-radius:50%;object-fit:cover;vertical-al
 </div>
 <div id="annonces"></div>
 </div>
-
+<div id="ecranNotifs" class="ecran"><h2>🔔 Notifications</h2><div id="listeNotifs"></div><button class="gris" onclick="ecran('Accueil')">Retour</button></div>
+<div id="ecranProfil" class="ecran"><h2>👤 Mon profil</h2><div id="monProfil"></div><button class="gris" onclick="ecran('Accueil')">Retour</button></div>
 <div id="ecranInspecteurs" class="ecran">
 <h2>👥 Inspecteurs</h2>
 <input id="recherche" placeholder="🔍 Chercher un nom" oninput="chargerInspecteurs()">
@@ -199,11 +200,12 @@ document.getElementById('login').style.display='none';
 document.getElementById('app').style.display='block';
 document.getElementById('bas').style.display='block';
 bienvenue.innerText="Bonjour "+moi.nom+" "+moi.postnom;
+  entete.style.display='block';rondProfil.innerText=((moi.nom||'')[0]||'')+((moi.postnom||'')[0]||'');
 if(moi.role?.trim().toLowerCase()=='admin')zoneAdmin.style.display='block';
 ajouterOption();ecran('Accueil');
 }
 function ecran(nom){
-['Accueil','Activites','Envoye','NonEnvoye','Inspecteurs'].forEach(n=>{
+['Accueil''Notifs','Profil','Activites','Envoye','NonEnvoye','Inspecteurs'].forEach(n=>{
 document.getElementById('ecran'+n).style.display=n==nom?'block':'none';
 const b=document.getElementById('b'+n);if(b)b.className=n==nom?'actif':'';
 });
@@ -212,6 +214,8 @@ if(nom=='Envoye')chargerEnvoyes();
 if(nom=='NonEnvoye')chargerNonEnvoyes();
 if(nom=='Inspecteurs')chargerInspecteurs();
 }
+  function voirProfil(){ecran('Profil');monProfil.innerHTML='<b>'+moi.nom+' '+moi.postnom+'</b><br>📞 '+moi.tel+'<br>📍 '+(moi.zone||'');}
+async function voirNotifs(){ecran('Notifs');const s=await db.collection('annonces').get();let h='';s.forEach(d=>{const a=d.data();h+='<div class="ligne">🔔 <b>'+(a.titre||'')+'</b><br>'+(a.message||a.texte||'')+'</div>';});listeNotifs.innerHTML=h||'Aucune notification';}
 async function chargerInspecteurs(){
 const mot=recherche.value.toLowerCase();
 const s=await db.collection('utilisateurs').get();let h="";
