@@ -223,6 +223,7 @@ if(nom=='Inspecteurs')chargerInspecteurs();
   function voirProfil(){ecran('Profil');monProfil.innerHTML='<b>'+moi.nom+' '+moi.postnom+'</b><br>📞 '+moi.tel+'<br>📍 '+(moi.zone||'');}
   ecranProfil.innerHTML+='<label>📸 Changer ma photo</label><input type="file" accept="image/*" onchange="changerPhoto(this)">';
   async function changerPhoto(e){const f=e.files[0];if(!f)return;const img=new Image();img.onload=async()=>{const c=document.createElement('canvas');c.width=200;c.height=200;c.getContext('2d').drawImage(img,0,0,200,200);const p=c.toDataURL('image/jpeg',0.7);moi.photo=p;await db.collection('utilisateurs').doc(moi.tel).update({photo:p});location.reload();};img.src=URL.createObjectURL(f);}
+  const cloche=entete.querySelector('span');const badge=document.createElement('sup');badge.style.cssText='background:red;color:#fff;border-radius:50%;padding:1px 6px;font-size:12px;display:none';cloche.after(badge);db.collection('annonces').onSnapshot(s=>{const n=s.size-(+localStorage.vuNotifs||0);badge.textContent=n;badge.style.display=n>0?'inline':'none';cloche.onclick=()=>{localStorage.vuNotifs=s.size;badge.style.display='none';voirNotifs();};});
 async function voirNotifs(){ecran('Notifs');const s=await db.collection('annonces').get();let h='';s.forEach(d=>{const a=d.data();h+='<div class="ligne">🔔 <b>'+(a.titre||'')+'</b><br>'+(a.message||a.texte||'')+'</div>';});listeNotifs.innerHTML=h||'Aucune notification';}
 async function chargerInspecteurs(){
 const mot=recherche.value.toLowerCase();
