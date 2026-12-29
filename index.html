@@ -205,7 +205,7 @@ if(moi.role?.trim().toLowerCase()=='admin')zoneAdmin.style.display='block';
 ajouterOption();ecran('Accueil');
 }
 function ecran(nom){
-['Accueil''Notifs','Profil','Activites','Envoye','NonEnvoye','Inspecteurs'].forEach(n=>{
+['Accueil','Notifs','Profil','Activites','Envoye','NonEnvoye','Inspecteurs'].forEach(n=>{
 document.getElementById('ecran'+n).style.display=n==nom?'block':'none';
 const b=document.getElementById('b'+n);if(b)b.className=n==nom?'actif':'';
 });
