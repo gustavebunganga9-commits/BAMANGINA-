@@ -217,6 +217,7 @@ document.getElementById('ecran'+n).style.display=n==nom?'block':'none';
 const b=document.getElementById('b'+n);if(b)b.className=n==nom?'actif':'';
 });
 if(nom=='Accueil')chargerAnnonces();
+  const app={querySelector:()=>ecranAccueil.querySelector('button')};
   if(nom=='Accueil'){const jour=document.createElement('div');jour.style.cssText='background:linear-gradient(135deg,#dff3e4,#bfe8cc);border-radius:20px;padding:18px;margin:16px 0;text-align:center;color:#075c31;box-shadow:0 8px 24px #0a7a4230';jour.innerHTML='📅 <b style=text-transform:capitalize>'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b><h3>Bonne journée de travail !</h3><small>🌟 Que cette journée vous apporte réussite et satisfaction dans votre travail !<br>💪 Bon courage ! Votre travail construit l\'avenir de nos enfants.<br>🙏 Plein succès dans vos inspections, que Dieu vous accompagne !<br>✨ Belle journée à vous, merci pour votre dévouement !</small>';app.querySelector('button').before(jour);}
 if(nom=='Envoye')chargerEnvoyes();
 if(nom=='NonEnvoye')chargerNonEnvoyes();
