@@ -20,6 +20,7 @@ img.photo{width:100%;border-radius:10px;margin-top:8px}
   #entete{position:absolute;top:20px;right:22px}
 #rondProfil{background:#0a7a42;color:#fff;border-radius:50%;padding:10px 8px;font-size:16px;vertical-align:middle}
   .carte{position:relative}
+  #rondProfil:has(img){background:none;padding:0}
 img.profil{width:60px;height:60px;border-radius:50%;object-fit:cover;vertical-align:middle}
 </style></head><body>
 <div class="carte">
@@ -64,6 +65,7 @@ img.profil{width:60px;height:60px;border-radius:50%;object-fit:cover;vertical-al
 </div>
 <div id="ecranNotifs" class="ecran"><h2>🔔 Notifications</h2><div id="listeNotifs"></div><button class="gris" onclick="ecran('Accueil')">Retour</button></div>
 <div id="ecranProfil" class="ecran"><h2>👤 Mon profil</h2><div id="monProfil"></div><button class="gris" onclick="ecran('Accueil')">Retour</button></div>
+  
 <div id="ecranInspecteurs" class="ecran">
 <h2>👥 Inspecteurs</h2>
 <input id="recherche" placeholder="🔍 Chercher un nom" oninput="chargerInspecteurs()">
@@ -204,6 +206,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('bas').style.display='block';
 bienvenue.innerText="Bonjour "+moi.nom+" "+moi.postnom;
   entete.style.display='block';rondProfil.innerText=((moi.nom||'')[0]||'')+((moi.postnom||'')[0]||'');
+  if(moi.photo)rondProfil.innerHTML='<img src="'+moi.photo+'" style="width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle">';
 if(moi.role?.trim().toLowerCase()=='admin')zoneAdmin.style.display='block';
 ajouterOption();ecran('Accueil');
 }
@@ -218,6 +221,8 @@ if(nom=='NonEnvoye')chargerNonEnvoyes();
 if(nom=='Inspecteurs')chargerInspecteurs();
 }
   function voirProfil(){ecran('Profil');monProfil.innerHTML='<b>'+moi.nom+' '+moi.postnom+'</b><br>📞 '+moi.tel+'<br>📍 '+(moi.zone||'');}
+  ecranProfil.innerHTML+='<label>📸 Changer ma photo</label><input type="file" accept="image/*" onchange="changerPhoto(this)">';
+  async function changerPhoto(e){const f=e.files[0];if(!f)return;const img=new Image();img.onload=async()=>{const c=document.createElement('canvas');c.width=200;c.height=200;c.getContext('2d').drawImage(img,0,0,200,200);const p=c.toDataURL('image/jpeg',0.7);moi.photo=p;await db.collection('utilisateurs').doc(moi.tel).update({photo:p});location.reload();};img.src=URL.createObjectURL(f);}
 async function voirNotifs(){ecran('Notifs');const s=await db.collection('annonces').get();let h='';s.forEach(d=>{const a=d.data();h+='<div class="ligne">🔔 <b>'+(a.titre||'')+'</b><br>'+(a.message||a.texte||'')+'</div>';});listeNotifs.innerHTML=h||'Aucune notification';}
 async function chargerInspecteurs(){
 const mot=recherche.value.toLowerCase();
