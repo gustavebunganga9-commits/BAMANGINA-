@@ -199,7 +199,7 @@ document.getElementById('login').style.display='none';
 document.getElementById('app').style.display='block';
 document.getElementById('bas').style.display='block';
 bienvenue.innerText="Bonjour "+moi.nom+" "+moi.postnom;
-if(moi.role=='admin')zoneAdmin.style.display='block';
+if(moi.role?.trim().toLowerCase()=='admin')zoneAdmin.style.display='block';
 ajouterOption();ecran('Accueil');
 }
 function ecran(nom){
